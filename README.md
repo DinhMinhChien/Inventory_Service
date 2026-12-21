@@ -1,6 +1,6 @@
 # Inventory Service
 
-Quản lý tồn kho theo sản phẩm và shop. Catalog gọi các API nội bộ để lấy số lượng hoặc tổng giá trị; Inventory nhận event Kafka để khởi tạo và cập nhật snapshot từ Catalog.
+Quản lý tồn kho theo sản phẩm và shop. Catalog gọi API nội bộ để lấy số lượng; Inventory nhận event Kafka để khởi tạo và cập nhật snapshot từ Catalog.
 
 ## Công nghệ và cổng
 
@@ -14,10 +14,8 @@ Quản lý tồn kho theo sản phẩm và shop. Catalog gọi các API nội b�
 |---|---|---|
 | `POST` | `/v1/internal/inventory/quantities` | Tra số lượng theo danh sách product ID |
 | `PUT` | `/v1/internal/inventory/product/{productId}` | Cập nhật tồn kho |
-| `GET` | `/v1/internal/inventory/shops/{shopId}/value` | Tổng giá trị tồn kho theo shop |
 
-API tổng giá trị chỉ tính các inventory item chưa bị xóa và có `counted = true`, theo công thức `price × quantityOnHand`. Đây là API service-to-service; Gateway không expose `/v1/internal/**`.
-
+Đây là API service-to-service; Gateway không expose `/v1/internal/**`.
 ## Event Kafka
 
 - `product-created`: tạo inventory item với số lượng ban đầu và snapshot giá.

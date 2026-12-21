@@ -11,6 +11,7 @@ import lombok.Setter;
 import org.hibernate.annotations.UuidGenerator;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Entity
 @Getter
@@ -27,6 +28,9 @@ public class InventoryItem extends BaseEntity{
     @Column(name = "product_id")
     private String productId ;
 
+    @Column(name = "variant_id", nullable = false, length = 36)
+    private String variantId;
+
     @Column(name = "shop_id")
     private String shopId ;
 
@@ -35,6 +39,9 @@ public class InventoryItem extends BaseEntity{
 
     @Column(name = "quantity_reserved")
     private Integer quantityReserved ;
+
+    @Column(name = "minimum_stock", nullable = false)
+    private Integer minimumStock = 5;
 
     @org.hibernate.annotations.Generated
     @Column(name = "available")
@@ -45,6 +52,9 @@ public class InventoryItem extends BaseEntity{
 
     @Column(name = "counted")
     private Boolean counted ;
+
+    @Column(name = "last_sold_at")
+    private LocalDateTime lastSoldAt;
 
     @Column(name = "product_version")
     private int productVersion ;

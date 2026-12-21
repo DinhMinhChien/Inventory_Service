@@ -30,6 +30,9 @@ public class StockReservation extends BaseEntity {
     @Column(name = "product_id")
     private String productId ;
 
+    @Column(name = "variant_id", nullable = false, length = 36)
+    private String variantId;
+
     @Column(name = "quantity")
     private int quantity ;
 

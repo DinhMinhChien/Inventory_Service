@@ -1,0 +1,61 @@
+ALTER TABLE inventory_items
+    ADD COLUMN minimum_stock INT NOT NULL DEFAULT 5;
+
+CREATE TABLE inventory_stock_batches (
+    id VARCHAR(36) NOT NULL PRIMARY KEY,
+    product_id VARCHAR(36) NOT NULL,
+    shop_id VARCHAR(36) NOT NULL,
+    quantity_received INT NOT NULL,
+    quantity_remaining INT NOT NULL,
+    unit_cost DECIMAL(19, 2) NULL,
+    received_at DATETIME NULL,
+    reference_code VARCHAR(100) NULL,
+    note VARCHAR(1000) NULL,
+    deleted BIT NOT NULL DEFAULT b'0',
+    created_at DATETIME NULL,
+    created_by VARCHAR(255) NULL,
+    updated_at DATETIME NULL,
+    updated_by VARCHAR(255) NULL,
+    INDEX idx_inventory_batch_product_remaining (product_id, quantity_remaining),
+    INDEX idx_inventory_batch_shop_received (shop_id, received_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE inventory_stock_movements (
+    id VARCHAR(36) NOT NULL PRIMARY KEY,
+    product_id VARCHAR(36) NOT NULL,
+    shop_id VARCHAR(36) NOT NULL,
+    batch_id VARCHAR(36) NULL,
+    movement_type VARCHAR(32) NOT NULL,
+    quantity_delta INT NOT NULL,
+    unit_cost DECIMAL(19, 2) NULL,
+    reference_code VARCHAR(100) NULL,
+    note VARCHAR(1000) NULL,
+    deleted BIT NOT NULL DEFAULT b'0',
+    created_at DATETIME NULL,
+    created_by VARCHAR(255) NULL,
+    updated_at DATETIME NULL,
+    updated_by VARCHAR(255) NULL,
+    INDEX idx_inventory_movement_shop_created (shop_id, created_at),
+    INDEX idx_inventory_movement_product_created (product_id, created_at)
+) ENGINE=InnoDB;
+
+INSERT INTO inventory_stock_batches (
+    id, product_id, shop_id, quantity_received, quantity_remaining, unit_cost,
+    received_at, reference_code, note, created_at, created_by
+)
+SELECT UUID(), item.product_id, item.shop_id, item.quantity_on_hand, item.quantity_on_hand, NULL,
+       NULL, 'LEGACY_OPENING_BALANCE', 'Giá vốn và ngày nhập chưa được lưu trước khi triển khai quản lý lô',
+       CURRENT_TIMESTAMP, 'MIGRATION'
+FROM inventory_items item
+WHERE item.deleted = b'0'
+  AND item.quantity_on_hand > 0;
+
+INSERT INTO inventory_stock_movements (
+    id, product_id, shop_id, batch_id, movement_type, quantity_delta, unit_cost,
+    reference_code, note, created_at, created_by
+)
+SELECT UUID(), batch.product_id, batch.shop_id, batch.id, 'OPENING_BALANCE',
+       batch.quantity_received, NULL, batch.reference_code, batch.note,
+       CURRENT_TIMESTAMP, 'MIGRATION'
+FROM inventory_stock_batches batch
+WHERE batch.reference_code = 'LEGACY_OPENING_BALANCE';

@@ -1,3 +1,8 @@
+seller:
+  platform:
+    # Mức giả định cho báo cáo demo; thay bằng mức phí sàn thực tế.
+    monthly-fee-vnd: 299000
+
 eureka:
   client:
     service-url:
@@ -9,6 +14,11 @@ eureka:
 spring:
   application:
     name: inventory-service
+  flyway:
+    enabled: false
+    baseline-on-migrate: true
+    baseline-version: 0
+    locations: classpath:db/migration
   datasource:
     username: root
     password: Dinhminhchien@123

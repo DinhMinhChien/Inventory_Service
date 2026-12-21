@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Getter
 @Setter
@@ -18,4 +19,5 @@ public class ProductCreatedEvent {
     private BigDecimal price ;
     private int version ;
     private Boolean counted ;
+    private List<ProductVariantSnapshot> variants;
 }
